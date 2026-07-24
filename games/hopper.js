@@ -25,7 +25,7 @@
   ];
   const SLOTS = [52, 156, 260, 364, 468];
 
-  let state = 'title', paused = false, frame = 0;
+  let state = 'title', paused = false, frame = 0, overT = 0;
   let frog, lanes, homes, score, lives, level, timer, progress, dieT, dieAt, hopT;
 
   function resetLanes() {
@@ -83,7 +83,7 @@
 
     if (dieT > 0) {
       if (--dieT === 0) {
-        if (lives < 0) { state = 'over'; hi.set(score); return; }
+        if (lives < 0) { state = 'over'; overT = frame; hi.set(score); return; }
         resetFrog();
       }
       return;
@@ -136,7 +136,8 @@
   }
 
   addEventListener('keydown', (e) => {
-    if (e.code === 'Enter' && (state === 'title' || state === 'over')) { newGame(); return; }
+    if (Arcade.startCode(e.code) &&
+        (state === 'title' || (state === 'over' && frame - overT > 45))) { newGame(); return; }
     if (e.code === 'KeyP' && state === 'play') { paused = !paused; return; }
     if (state !== 'play' || paused || dieT > 0 || e.repeat) return;
     let hopped = false;
@@ -322,14 +323,14 @@
       overlay();
       txt('HOPPER', W / 2, 170, 36, '#10e0a0');
       txt('TRAFFIC. RIVER. GLORY.', W / 2, 240, 10, '#8a93c4');
-      txt('ARROWS TO HOP', W / 2, 300, 10, '#8a93c4');
-      txt('PRESS ENTER', W / 2, 370, 13, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
+      txt('WASD OR ARROWS TO HOP', W / 2, 300, 10, '#8a93c4');
+      txt('PRESS E TO START', W / 2, 370, 13, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
     } else if (state === 'over') {
       overlay();
       txt('GAME OVER', W / 2, 210, 24, '#ff5050');
       txt('SCORE ' + score, W / 2, 262, 11, '#fff');
       txt('HI ' + hi.get(), W / 2, 286, 11, '#ffd319');
-      txt('ENTER TO RETRY', W / 2, 334, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
+      txt('E TO RETRY', W / 2, 334, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
     } else if (paused) {
       overlay();
       txt('PAUSED', W / 2, 260, 20, '#fff');

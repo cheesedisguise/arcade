@@ -17,6 +17,8 @@
   addEventListener('keyup', (e) => held.delete(e.code));
   addEventListener('blur', () => held.clear());
   A.down = (...codes) => codes.some((c) => held.has(c));
+  /* keys that start / restart a game from a title or game-over screen */
+  A.startCode = (c) => c === 'Enter' || c === 'KeyE' || c === 'Space';
 
   /* ---------- fixed-step loop: 60 logic steps per second ---------- */
   A.run = (step, draw) => {
@@ -135,7 +137,7 @@
       '<b data-k="ArrowLeft">◀</b><b data-k="ArrowUp">▲</b>' +
       '<b data-k="ArrowDown">▼</b><b data-k="ArrowRight">▶</b>' +
       '</div><div class="tp-cluster">' +
-      '<b data-k="Enter">GO</b><b data-k="KeyZ">A</b><b data-k="KeyX">B</b></div>';
+      '<b data-k="Enter">GO</b><b data-k="KeyE">A</b><b data-k="KeyQ">B</b></div>';
     document.body.appendChild(pad);
     pad.querySelectorAll('b').forEach((b) => {
       const code = b.dataset.k;

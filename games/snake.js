@@ -9,7 +9,7 @@
   const S = Arcade.sfx;
 
   let snake, dir, nextDir, food, bonus, grow, eaten;
-  let score, tickMax, tick, state = 'title', paused = false, frame = 0, flash = 0;
+  let score, tickMax, tick, state = 'title', paused = false, frame = 0, flash = 0, overT = 0;
 
   function freeCell() {
     let c;
@@ -47,6 +47,7 @@
     if (h.x < 0 || h.y < 0 || h.x >= GW || h.y >= GH ||
         snake.some((s) => s.x === h.x && s.y === h.y)) {
       state = 'over';
+      overT = frame;
       hi.set(score);
       S.die();
       return;
@@ -82,7 +83,8 @@
       ArrowRight: { x: 1, y: 0 }, KeyD: { x: 1, y: 0 },
     }[e.code];
     if (d && state === 'play' && !(d.x === -dir.x && d.y === -dir.y)) nextDir = d;
-    if (e.code === 'Enter' && state !== 'play') newGame();
+    if (Arcade.startCode(e.code) &&
+        (state === 'title' || (state === 'over' && frame - overT > 45))) newGame();
     if (e.code === 'KeyP' && state === 'play') paused = !paused;
   });
 
@@ -162,14 +164,14 @@
       overlay();
       txt('SNAKE', cvs.width / 2, 180, 36, '#a3e635');
       txt('EAT · GROW · DON\'T BITE', cvs.width / 2, 250, 10, '#8a93c4');
-      txt('PRESS ENTER', cvs.width / 2, 320, 13, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
+      txt('PRESS E TO START', cvs.width / 2, 320, 13, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
     } else if (state === 'over') {
       overlay();
       txt('GAME OVER', cvs.width / 2, 190, 24, '#ff5050');
       txt('SCORE ' + score, cvs.width / 2, 245, 11, '#fff');
       txt('HI ' + hi.get(), cvs.width / 2, 269, 11, '#ffd319');
       txt('LENGTH ' + snake.length, cvs.width / 2, 293, 11, '#a3e635');
-      txt('ENTER TO RETRY', cvs.width / 2, 340, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
+      txt('E TO RETRY', cvs.width / 2, 340, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
     } else if (paused) {
       overlay();
       txt('PAUSED', cvs.width / 2, 250, 20, '#fff');

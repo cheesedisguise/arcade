@@ -113,7 +113,7 @@
   let map = [], level = 0, score = 0, lives = 3;
   let player, spawn = { x: 240, y: 448 };
   let enemies = [], shots = [], pops = [], parts = [];
-  let clearT = 0, deadT = 0, shake = 0, frame = 0, paused = false;
+  let clearT = 0, deadT = 0, shake = 0, frame = 0, paused = false, overT = 0;
   let pushSnapshot = 0, pushKills = 0;
 
   /* decorative snowfall */
@@ -278,7 +278,7 @@
       const jumpKey = Arcade.down('KeyZ', 'ArrowUp', 'KeyW');
       if (jumpKey && !p.jumpHeld && p.grounded) { p.vy = JUMP; S.jump(); }
       p.jumpHeld = jumpKey;
-      if (Arcade.down('KeyX', 'Space') && p.cd <= 0 && state === 'play') {
+      if (Arcade.down('KeyE', 'KeyX', 'Space') && p.cd <= 0 && state === 'play') {
         p.cd = 11;
         shots.push({ x: p.dir > 0 ? p.x + p.w : p.x - 10, y: p.y + 6, w: 10, h: 10, vx: 6.6 * p.dir, vy: 0, t: 0 });
         S.shoot();
@@ -409,7 +409,7 @@
     } else if (state === 'dead') {
       player.vy += G; player.y += player.vy; player.spinT = (player.spinT || 0) + 0.25;
       if (--deadT <= 0) {
-        if (lives < 0) { state = 'over'; hi.set(score); }
+        if (lives < 0) { state = 'over'; overT = frame; hi.set(score); }
         else { resetPlayer(160); state = 'play'; }
       }
     }
@@ -426,9 +426,8 @@
 
   /* ---------- input: start / pause ---------- */
   addEventListener('keydown', (e) => {
-    if (e.code === 'Enter') {
-      if (state === 'title' || state === 'over') newGame();
-    }
+    if (Arcade.startCode(e.code) &&
+        (state === 'title' || (state === 'over' && frame - overT > 45))) newGame();
     if (e.code === 'KeyP' && (state === 'play' || state === 'clear')) paused = !paused;
   });
 
@@ -635,7 +634,7 @@
       txt('GAME OVER', W / 2, H / 2 - 60, 26, '#ff5050');
       txt('SCORE ' + score, W / 2, H / 2 - 10, 12, '#ffffff');
       txt('HI ' + hi.get(), W / 2, H / 2 + 16, 12, '#ffd319');
-      txt('ENTER TO RETRY', W / 2, H / 2 + 60, 10, frame % 60 < 40 ? '#7dfcff' : '#28407a');
+      txt('E TO RETRY', W / 2, H / 2 + 60, 10, frame % 60 < 40 ? '#7dfcff' : '#28407a');
     }
     if (paused) {
       ctx.fillStyle = 'rgba(4,6,20,.6)';
@@ -660,8 +659,8 @@
     ctx.fillRect(W / 2 - 95, y - 4, 3, 4); ctx.fillRect(W / 2 - 88, y - 4, 3, 4);
     txt('SNOW x3  =  BALL', W / 2 + 30, y - 6, 10, '#ffffff');
     txt('KICK BALL = STRIKE!', W / 2 + 30, y + 18, 10, '#7dfcff');
-    txt('← → RUN   Z JUMP   X SNOW', W / 2, 420, 10, '#8a93c4');
-    txt('PRESS ENTER', W / 2, 470, 14, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
+    txt('A D RUN   W JUMP   E SNOW', W / 2, 420, 10, '#8a93c4');
+    txt('PRESS E TO START', W / 2, 470, 14, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
   }
 
   Arcade.run(step, draw);

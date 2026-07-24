@@ -23,8 +23,9 @@
   const SPEEDS = [48, 43, 38, 33, 28, 23, 18, 13, 9, 7, 6, 5, 4, 3];
 
   let board, cur, nextT, bag = [];
+  let held = null, canHold = true;
   let score, lines, level, gravT, state = 'title', paused = false;
-  let clearing = [], flashT = 0, frame = 0;
+  let clearing = [], flashT = 0, frame = 0, overT = 0;
   let lt = 0, rt = 0, dt = 0;
 
   const rotCW = (cells, n) => cells.map(([x, y]) => [n - 1 - y, x]);
@@ -54,16 +55,36 @@
     nextT = drawBag();
     cur = { t, n: PIECES[t].n, cells: PIECES[t].cells.map((c) => [...c]), x: t === 1 ? 4 : 3, y: -1 };
     gravT = 0;
+    canHold = true;
     if (!fits(cur.cells, cur.x, cur.y)) {
       state = 'over';
+      overT = frame;
       hi.set(score);
       S.die();
     }
   }
 
+  function holdPiece() {
+    if (!canHold) return;
+    const t = cur.t;
+    if (held == null) {
+      held = t;
+      spawn();
+    } else {
+      const h = held;
+      held = t;
+      cur = { t: h, n: PIECES[h].n, cells: PIECES[h].cells.map((c) => [...c]), x: h === 1 ? 4 : 3, y: -1 };
+      gravT = 0;
+      if (!fits(cur.cells, cur.x, cur.y)) { state = 'over'; overT = frame; hi.set(score); S.die(); return; }
+    }
+    canHold = false;
+    S.pop();
+  }
+
   function newGame() {
     board = Array.from({ length: CH }, () => Array(CW).fill(0));
     score = 0; lines = 0; level = 0;
+    held = null;
     bag = [];
     nextT = drawBag();
     clearing = []; flashT = 0;
@@ -81,7 +102,7 @@
       if (by < 0) { dead = true; continue; }
       board[by][cur.x + cx] = cur.t + 1;
     }
-    if (dead) { state = 'over'; hi.set(score); S.die(); return; }
+    if (dead) { state = 'over'; overT = frame; hi.set(score); S.die(); return; }
     S.thud();
     clearing = [];
     for (let r = 0; r < CH; r++) if (board[r].every((v) => v)) clearing.push(r);
@@ -161,11 +182,13 @@
 
   addEventListener('keydown', (e) => {
     if (e.repeat) return;
-    if (e.code === 'Enter' && (state === 'title' || state === 'over')) { newGame(); return; }
+    if (Arcade.startCode(e.code) &&
+        (state === 'title' || (state === 'over' && frame - overT > 45))) { newGame(); return; }
     if (e.code === 'KeyP' && state === 'play') { paused = !paused; return; }
     if (state !== 'play' || paused || flashT > 0) return;
-    if (e.code === 'ArrowUp' || e.code === 'KeyX' || e.code === 'KeyW') rotate(false);
-    else if (e.code === 'KeyZ') rotate(true);
+    if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'KeyE' || e.code === 'KeyX') rotate(false);
+    else if (e.code === 'KeyQ' || e.code === 'KeyZ') rotate(true);
+    else if (e.code === 'KeyC' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') holdPiece();
     else if (e.code === 'Space') {
       let d = 0;
       while (tryMove(0, 1)) d++;
@@ -242,37 +265,37 @@
     ctx.fillRect(PX, 42, 150, 84);
     ctx.strokeStyle = '#2a335f';
     ctx.strokeRect(PX + 0.5, 42.5, 150, 84);
-    if (state !== 'title' && nextT != null) {
-      const p = PIECES[nextT];
-      const m = 17;
-      const offx = PX + 75 - (p.n * m) / 2, offy = 84 - m;
-      for (const [cx, cy] of p.cells) {
-        ctx.fillStyle = p.col;
-        ctx.fillRect(offx + cx * m + 1, offy + cy * m + 1, m - 2, m - 2);
-      }
-    }
-    txt('SCORE', PX, 152, 10, '#8a93c4');
-    txt(String(state === 'title' ? 0 : score), PX, 172, 13, '#ffffff');
-    txt('LINES', PX, 212, 10, '#8a93c4');
-    txt(String(state === 'title' ? 0 : lines), PX, 232, 13, '#ffffff');
-    txt('LEVEL', PX, 272, 10, '#8a93c4');
-    txt(String(state === 'title' ? 0 : level + 1), PX, 292, 13, '#b984ff');
+    if (state !== 'title' && nextT != null) miniPiece(nextT, 42);
 
-    txt('Z X ROTATE', PX, 420, 8, '#3d4677');
-    txt('SPACE DROP', PX, 440, 8, '#3d4677');
-    txt('P PAUSE', PX, 460, 8, '#3d4677');
+    txt('HOLD', PX, 140, 10, '#8a93c4');
+    ctx.fillStyle = '#04050d';
+    ctx.fillRect(PX, 156, 150, 84);
+    ctx.strokeStyle = '#2a335f';
+    ctx.strokeRect(PX + 0.5, 156.5, 150, 84);
+    if (state !== 'title' && held != null) miniPiece(held, 156);
+
+    txt('SCORE', PX, 262, 10, '#8a93c4');
+    txt(String(state === 'title' ? 0 : score), PX, 282, 13, '#ffffff');
+    txt('LINES', PX, 316, 10, '#8a93c4');
+    txt(String(state === 'title' ? 0 : lines), PX, 336, 13, '#ffffff');
+    txt('LEVEL', PX, 370, 10, '#8a93c4');
+    txt(String(state === 'title' ? 0 : level + 1), PX, 390, 13, '#b984ff');
+
+    txt('W/E ROTATE · Q CCW', PX, 432, 8, '#3d4677');
+    txt('C HOLD', PX, 450, 8, '#3d4677');
+    txt('SPACE DROP · P PAUSE', PX, 468, 8, '#3d4677');
 
     if (state === 'title') {
       overlay();
       txt('BLOCKFALL', cvs.width / 2, 190, 26, '#b984ff', 'center');
       txt('STACK · CLEAR · SURVIVE', cvs.width / 2, 240, 9, '#8a93c4', 'center');
-      txt('PRESS ENTER', cvs.width / 2, 300, 12, frame % 60 < 40 ? '#ffd319' : '#4a3d10', 'center');
+      txt('PRESS E TO START', cvs.width / 2, 300, 12, frame % 60 < 40 ? '#ffd319' : '#4a3d10', 'center');
     } else if (state === 'over') {
       overlay();
       txt('GAME OVER', cvs.width / 2, 200, 22, '#ff2d78', 'center');
       txt('SCORE ' + score, cvs.width / 2, 250, 11, '#fff', 'center');
       txt('LINES ' + lines, cvs.width / 2, 274, 11, '#fff', 'center');
-      txt('ENTER TO RETRY', cvs.width / 2, 320, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a', 'center');
+      txt('E TO RETRY', cvs.width / 2, 320, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a', 'center');
     } else if (paused) {
       overlay();
       txt('PAUSED', cvs.width / 2, 250, 20, '#fff', 'center');
@@ -281,6 +304,15 @@
   function overlay() {
     ctx.fillStyle = 'rgba(4,5,13,.8)';
     ctx.fillRect(0, 0, cvs.width, cvs.height);
+  }
+  function miniPiece(t, boxTop) {
+    const p = PIECES[t];
+    const m = 17;
+    const offx = PX + 75 - (p.n * m) / 2, offy = boxTop + 42 - m;
+    for (const [cx, cy] of p.cells) {
+      ctx.fillStyle = p.col;
+      ctx.fillRect(offx + cx * m + 1, offy + cy * m + 1, m - 2, m - 2);
+    }
   }
 
   Arcade.run(step, draw);

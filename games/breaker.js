@@ -14,7 +14,7 @@
 
   let state = 'title', paused = false, frame = 0;
   let paddle, balls, bricks, caps, pops;
-  let score, lives, level, baseSpd, wideT;
+  let score, lives, level, baseSpd, wideT, overT = 0;
 
   function buildBricks() {
     bricks = [];
@@ -154,7 +154,7 @@
     if (!balls.length) {
       lives--;
       S.die();
-      if (lives < 0) { state = 'over'; hi.set(score); return; }
+      if (lives < 0) { state = 'over'; overT = frame; hi.set(score); return; }
       serveBall();
     }
 
@@ -195,9 +195,10 @@
     else launch();
   });
   addEventListener('keydown', (e) => {
-    if (e.code === 'Enter' && (state === 'title' || state === 'over')) { newGame(); return; }
+    if (Arcade.startCode(e.code) &&
+        (state === 'title' || (state === 'over' && frame - overT > 45))) { newGame(); return; }
     if (e.code === 'KeyP' && state === 'play') { paused = !paused; return; }
-    if ((e.code === 'KeyX' || e.code === 'Space') && state === 'play' && !paused) launch();
+    if ((e.code === 'KeyE' || e.code === 'KeyX' || e.code === 'Space') && state === 'play' && !paused) launch();
   });
 
   /* ---------- draw ---------- */
@@ -224,7 +225,7 @@
         txt(t, x + 15, 303, 10, '#000');
         txt(name, x + 15, 328, 7, col);
       });
-      txt('PRESS ENTER', W / 2, 420, 13, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
+      txt('PRESS E TO START', W / 2, 420, 13, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
       return;
     }
 
@@ -283,7 +284,7 @@
     txt('LV ' + (level + 1), W / 2, 12, 10, '#7dfcff');
     txt('♥'.repeat(Math.max(0, lives)), W - 10, 12, 10, '#ff2d78', 'right');
 
-    if (balls.some((b) => b.stuck)) txt('X TO LAUNCH', W / 2, 500, 9, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
+    if (balls.some((b) => b.stuck)) txt('E TO LAUNCH', W / 2, 500, 9, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
 
     if (state === 'over') {
       ctx.fillStyle = 'rgba(7,5,16,.78)';
@@ -291,7 +292,7 @@
       txt('GAME OVER', W / 2, 240, 24, '#ff5050');
       txt('SCORE ' + score, W / 2, 292, 11, '#fff');
       txt('HI ' + hi.get(), W / 2, 316, 11, '#ffd319');
-      txt('ENTER TO RETRY', W / 2, 364, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
+      txt('E TO RETRY', W / 2, 364, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
     }
     if (paused) {
       ctx.fillStyle = 'rgba(7,5,16,.6)';

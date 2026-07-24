@@ -48,7 +48,7 @@
     return true;
   }
 
-  let pel = [], dots = 0;
+  let pel = [], dots = 0, totalDots = 0;
   function buildPellets() {
     pel = RAW.map((row) => row.split('').map(() => 0));
     dots = 0;
@@ -59,6 +59,7 @@
         if (ch === 'o') { pel[r][c] = 2; dots++; }
       }
     }
+    totalDots = dots;
   }
 
   /* BFS next-direction (used by eaten ghost eyes heading home) */
@@ -98,6 +99,7 @@
   let state = 'title';  // title | ready | play | dying | flash | over
   let pac, ghosts, score, lives, level, frame = 0, paused = false;
   let modeT, chase, frightT, eatChain, readyT, dieT, flashT, extraGiven;
+  let fruit = null, fruitPop = null, overT = 0;
 
   function resetActors() {
     pac = { x: cxOf(9), y: cyOf(15), dir: { x: 0, y: 0 }, want: { x: -1, y: 0 }, spd: Math.min(2.4, 2 + level * 0.05), mouth: 0 };
@@ -115,6 +117,7 @@
   function newGame() {
     score = 0; lives = 3; level = 0; extraGiven = false;
     buildPellets();
+    fruit = null; fruitPop = null;
     resetActors();
     state = 'ready'; readyT = 90;
     S.coin();
@@ -224,7 +227,7 @@
     if (state === 'ready') { if (--readyT <= 0) state = 'play'; return; }
     if (state === 'dying') {
       if (--dieT <= 0) {
-        if (lives <= 0) { state = 'over'; hi.set(score); }
+        if (lives <= 0) { state = 'over'; overT = frame; hi.set(score); }
         else { resetActors(); state = 'ready'; readyT = 80; }
       }
       return;
@@ -233,11 +236,15 @@
       if (--flashT <= 0) {
         level++;
         buildPellets();
+        fruit = null; fruitPop = null;
         resetActors();
         state = 'ready'; readyT = 80;
       }
       return;
     }
+
+    if (fruit && --fruit.t <= 0) fruit = null;
+    if (fruitPop && --fruitPop.t <= 0) fruitPop = null;
 
     /* mode clock */
     if (frightT > 0) {
@@ -268,6 +275,14 @@
           }
           pel[r][c] = 0;
           if (--dots === 0) { state = 'flash'; flashT = 120; S.level(); return; }
+          if (totalDots - dots === 70) fruit = { c: 9, r: 11, t: 600 };
+        }
+        /* bonus cherry */
+        if (fruit && c === fruit.c && r === fruit.r) {
+          addScore(100);
+          fruitPop = { x: cxOf(c), y: cyOf(r), t: 60 };
+          fruit = null;
+          S.coin();
         }
         /* steer */
         const w = pac.want;
@@ -324,7 +339,8 @@
       ArrowRight: { x: 1, y: 0 }, KeyD: { x: 1, y: 0 },
     };
     if (map[e.code] && pac) pac.want = map[e.code];
-    if (e.code === 'Enter' && (state === 'title' || state === 'over')) newGame();
+    if (Arcade.startCode(e.code) &&
+        (state === 'title' || (state === 'over' && frame - overT > 45))) newGame();
     if (e.code === 'KeyP' && (state === 'play' || state === 'ready')) paused = !paused;
   });
 
@@ -435,12 +451,23 @@
         drawGhost({ x: W / 2 - 78 + i * 52, y: 244, dir: { x: 0, y: 0 }, col: g.col, st: 'free', fright: false });
         txt(g.name, W / 2 - 78 + i * 52, 292, 6, g.col);
       });
-      txt('ARROWS TO STEER', W / 2, 380, 9, '#8a93c4');
-      txt('PRESS ENTER', W / 2, 430, 13, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
+      txt('WASD OR ARROWS TO STEER', W / 2, 380, 9, '#8a93c4');
+      txt('PRESS E TO START', W / 2, 430, 13, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
       return;
     }
 
     drawMaze(state === 'flash' && Math.floor(flashT / 12) % 2 === 0);
+
+    if (fruit && state !== 'flash') {
+      const fx = cxOf(fruit.c), fy = cyOf(fruit.r) + BOARD_Y;
+      ctx.fillStyle = '#ff2d3e';
+      ctx.beginPath(); ctx.arc(fx - 4, fy + 3, 5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(fx + 4, fy + 4, 5, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#3bf862';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(fx - 3, fy - 1); ctx.quadraticCurveTo(fx + 2, fy - 9, fx + 7, fy - 7); ctx.stroke();
+    }
+    if (fruitPop) txt('100', fruitPop.x, fruitPop.y + BOARD_Y - 16, 9, '#ff9ad5');
 
     if (state !== 'flash') {
       for (const g of ghosts) if (!(state === 'dying' && dieT < 60)) drawGhost(g);
@@ -468,7 +495,7 @@
       txt('GAME OVER', W / 2, 220, 22, '#fd3b3b');
       txt('SCORE ' + score, W / 2, 270, 11, '#fff');
       txt('HI ' + hi.get(), W / 2, 294, 11, '#ffd319');
-      txt('ENTER TO RETRY', W / 2, 340, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
+      txt('E TO RETRY', W / 2, 340, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
     }
     if (paused) {
       ctx.fillStyle = 'rgba(3,4,26,.6)';

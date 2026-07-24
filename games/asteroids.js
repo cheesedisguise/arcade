@@ -12,7 +12,7 @@
 
   let state = 'title', paused = false, frame = 0;
   let ship, rocks, bullets, debris, pops;
-  let score, lives, wave, respawnT, waveT, nextLife;
+  let score, lives, wave, respawnT, waveT, nextLife, overT = 0;
 
   const wrap = (o, m) => {
     if (o.x < -m) o.x = W + m; else if (o.x > W + m) o.x = -m;
@@ -123,6 +123,7 @@
         ship.vy += Math.sin(ship.a) * 0.11;
         if (frame % 5 === 0) S.tick(65);
       }
+      if (Arcade.down('ArrowDown', 'KeyS')) { ship.vx *= 0.96; ship.vy *= 0.96; }   /* brake */
       ship.vx *= 0.995; ship.vy *= 0.995;
       const sp = Math.hypot(ship.vx, ship.vy);
       if (sp > 7) { ship.vx *= 7 / sp; ship.vy *= 7 / sp; }
@@ -131,7 +132,7 @@
       if (ship.inv > 0) ship.inv--;
     } else if (respawnT > 0) {
       if (--respawnT === 0) {
-        if (lives < 0) { state = 'over'; hi.set(score); }
+        if (lives < 0) { state = 'over'; overT = frame; hi.set(score); }
         else if (!rocks.some((r) => Math.hypot(r.x - W / 2, r.y - H / 2) < 130)) resetShip();
         else respawnT = 30;   /* wait for a safe opening */
       }
@@ -188,10 +189,11 @@
   }
 
   addEventListener('keydown', (e) => {
-    if (e.code === 'Enter' && (state === 'title' || state === 'over')) { newGame(); return; }
+    if (Arcade.startCode(e.code) &&
+        (state === 'title' || (state === 'over' && frame - overT > 45))) { newGame(); return; }
     if (e.code === 'KeyP' && state === 'play') { paused = !paused; return; }
     if (state !== 'play' || paused || !ship || ship.dead) return;
-    if ((e.code === 'KeyX' || e.code === 'Space') && bullets.length < 4) {
+    if ((e.code === 'KeyE' || e.code === 'KeyX' || e.code === 'Space') && bullets.length < 4) {
       bullets.push({
         x: ship.x + Math.cos(ship.a) * 12,
         y: ship.y + Math.sin(ship.a) * 12,
@@ -201,7 +203,7 @@
       });
       S.laser();
     }
-    if (e.code === 'KeyZ' || e.code === 'ArrowDown') hyperspace();
+    if (e.code === 'KeyQ' || e.code === 'KeyZ') hyperspace();
   });
 
   /* ---------- draw ---------- */
@@ -253,9 +255,9 @@
       ctx.shadowBlur = 0;
       txt('ASTEROIDS', W / 2, 150, 34, '#9ad8ff');
       txt('THRUST HAS CONSEQUENCES', W / 2, 215, 9, '#8a93c4');
-      txt('← → TURN   ↑ THRUST', W / 2, 300, 10, '#8a93c4');
-      txt('X FIRE   Z HYPERSPACE', W / 2, 326, 10, '#8a93c4');
-      txt('PRESS ENTER', W / 2, 420, 14, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
+      txt('A D TURN   W THRUST   S BRAKE', W / 2, 300, 10, '#8a93c4');
+      txt('E FIRE   Q HYPERSPACE', W / 2, 326, 10, '#8a93c4');
+      txt('PRESS E TO START', W / 2, 420, 14, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
       return;
     }
 
@@ -316,7 +318,7 @@
       txt('GAME OVER', W / 2, 220, 24, '#ff5050');
       txt('SCORE ' + score, W / 2, 272, 11, '#fff');
       txt('HI ' + hi.get(), W / 2, 296, 11, '#ffd319');
-      txt('ENTER TO RETRY', W / 2, 344, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
+      txt('E TO RETRY', W / 2, 344, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
     }
     if (paused) {
       ctx.fillStyle = 'rgba(2,3,9,.6)';

@@ -8,7 +8,7 @@
   const hi = Arcade.hi('pong');   /* best rally */
   const S = Arcade.sfx;
 
-  let state = 'title', paused = false, frame = 0;
+  let state = 'title', paused = false, frame = 0, overT = 0;
   let py, ay, ball, ps, as, rally, serveT, serveDir, winner;
 
   function resetBall(dir) {
@@ -88,13 +88,13 @@
       as++;
       rally = 0;
       S.thud();
-      if (as >= 7) { winner = 'ai'; state = 'over'; }
+      if (as >= 7) { winner = 'ai'; state = 'over'; overT = frame; }
       else resetBall(1);
     } else if (ball.x > W + 20) {
       ps++;
       rally = 0;
       S.score();
-      if (ps >= 7) { winner = 'you'; state = 'over'; }
+      if (ps >= 7) { winner = 'you'; state = 'over'; overT = frame; }
       else resetBall(-1);
     }
   }
@@ -106,7 +106,8 @@
     py = Math.max(6, Math.min(H - PH - 6, my - PH / 2));
   });
   addEventListener('keydown', (e) => {
-    if (e.code === 'Enter' && (state === 'title' || state === 'over')) newGame();
+    if (Arcade.startCode(e.code) &&
+        (state === 'title' || (state === 'over' && frame - overT > 45))) newGame();
     if (e.code === 'KeyP' && state === 'play') paused = !paused;
   });
 
@@ -129,8 +130,8 @@
     if (state === 'title') {
       txt('PONG', W / 2, 100, 40, '#ff2d78');
       txt('FIRST TO SEVEN', W / 2, 175, 10, '#8a93c4');
-      txt('↑↓ OR MOUSE', W / 2, 220, 10, '#8a93c4');
-      txt('PRESS ENTER', W / 2, 290, 13, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
+      txt('W S OR MOUSE', W / 2, 220, 10, '#8a93c4');
+      txt('PRESS E TO START', W / 2, 290, 13, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
       return;
     }
 
@@ -156,7 +157,7 @@
       ctx.fillRect(0, 0, W, H);
       txt(winner === 'you' ? 'YOU WIN!' : 'MACHINE WINS', W / 2, 140, 22, winner === 'you' ? '#3bf862' : '#ff5050');
       txt(ps + ' - ' + as, W / 2, 195, 16, '#fff');
-      txt('ENTER TO REMATCH', W / 2, 250, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
+      txt('E TO REMATCH', W / 2, 250, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
     }
     if (paused) {
       ctx.fillStyle = 'rgba(6,4,10,.6)';

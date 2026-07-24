@@ -47,7 +47,7 @@
   let state = 'title', paused = false, frame = 0;
   let player, aliens, ox, oy, dir, stepT, anim, marchNote;
   let pBullet, bombs, bunkers, boomFx, ufo, ufoT;
-  let score, lives, level, deadT;
+  let score, lives, level, deadT, overT = 0;
 
   function makeBunkers() {
     bunkers = [64, 166, 268, 370].map((bx) => {
@@ -110,7 +110,7 @@
 
     if (deadT > 0) {
       if (--deadT === 0) {
-        if (lives < 0) { state = 'over'; hi.set(score); }
+        if (lives < 0) { state = 'over'; overT = frame; hi.set(score); }
         else { player.x = W / 2 - 13; player.inv = 100; }
       }
       return;
@@ -120,7 +120,7 @@
     /* ----- player ----- */
     if (Arcade.down('ArrowLeft', 'KeyA')) player.x = Math.max(10, player.x - 4);
     if (Arcade.down('ArrowRight', 'KeyD')) player.x = Math.min(W - 36, player.x + 4);
-    if (Arcade.down('KeyX', 'Space') && !pBullet) {
+    if (Arcade.down('KeyE', 'KeyX', 'Space') && !pBullet) {
       pBullet = { x: player.x + 13, y: player.y - 4 };
       S.shoot();
     }
@@ -223,7 +223,8 @@
   }
 
   addEventListener('keydown', (e) => {
-    if (e.code === 'Enter' && (state === 'title' || state === 'over')) newGame();
+    if (Arcade.startCode(e.code) &&
+        (state === 'title' || (state === 'over' && frame - overT > 45))) newGame();
     if (e.code === 'KeyP' && state === 'play') paused = !paused;
   });
 
@@ -253,7 +254,7 @@
       txt('20 PTS', W / 2 - 70, 320, 8, '#3bf862', 'left'); blit(CRAB[0], W / 2 - 133, 314, 2, '#3bf862');
       txt('10 PTS', W / 2 - 70, 350, 8, '#a3e635', 'left'); blit(OCTO[0], W / 2 - 134, 344, 2, '#a3e635');
       txt('?? PTS', W / 2 - 70, 380, 8, '#ff2d78', 'left'); blit(UFO, W / 2 - 138, 376, 2, '#ff2d78');
-      txt('PRESS ENTER', W / 2, 460, 13, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
+      txt('PRESS E TO START', W / 2, 460, 13, frame % 60 < 40 ? '#ffd319' : '#4a3d10');
       return;
     }
 
@@ -329,7 +330,7 @@
       txt('GAME OVER', W / 2, 220, 24, '#ff5050');
       txt('SCORE ' + score, W / 2, 272, 11, '#fff');
       txt('HI ' + hi.get(), W / 2, 296, 11, '#ffd319');
-      txt('ENTER TO RETRY', W / 2, 344, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
+      txt('E TO RETRY', W / 2, 344, 9, frame % 60 < 40 ? '#7dfcff' : '#28407a');
     }
     if (paused) {
       ctx.fillStyle = 'rgba(2,4,12,.6)';

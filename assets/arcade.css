@@ -122,45 +122,32 @@ canvas.screen {
 @keyframes blink { 50% { opacity: 0; } }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
   width: 100%;
-  max-width: 1080px;
+  max-width: 920px;
   padding: 0 18px 50px;
 }
-.card {
+.tile {
   --a: var(--accent);
-  position: relative;
   display: block;
-  background: linear-gradient(180deg, #0d1128, #090b19);
+  background: #0b0e20;
   border: 2px solid #232a52;
   border-radius: 12px;
-  padding: 22px 18px 16px;
+  padding: 22px 8px 14px;
+  text-align: center;
   color: var(--ink);
   transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
 }
-.card:hover, .card:focus-visible {
+.tile:hover, .tile:focus-visible {
   transform: translateY(-4px);
   border-color: var(--a);
-  box-shadow: 0 0 20px var(--a);
+  box-shadow: 0 0 18px var(--a);
   outline: none;
 }
-.card .glyph { font-size: 34px; display: block; margin-bottom: 14px; filter: drop-shadow(0 0 9px var(--a)); }
-.card h2 { font-size: 13px; font-weight: 400; color: var(--a); margin-bottom: 10px; letter-spacing: 1px; }
-.card p { font-size: 9px; line-height: 1.8; color: var(--dim); min-height: 46px; }
-.card .keys { font-size: 8px; color: #5d6698; margin-top: 10px; line-height: 1.8; }
-.card .hiscore { position: absolute; top: 14px; right: 14px; font-size: 8px; color: var(--gold); }
-.card .star {
-  position: absolute;
-  top: -10px;
-  left: 14px;
-  background: var(--gold);
-  color: #000;
-  font-size: 8px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  letter-spacing: 1px;
-}
+.tile .glyph { font-size: 38px; display: block; margin-bottom: 12px; filter: drop-shadow(0 0 10px var(--a)); }
+.tile h2 { font-size: 10px; font-weight: 400; color: var(--a); letter-spacing: 1px; }
+.tile .hiscore { display: block; margin-top: 8px; font-size: 7px; color: var(--gold); min-height: 9px; }
 footer {
   color: #454e7d;
   font-size: 8px;

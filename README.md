@@ -1,27 +1,37 @@
 # 🕹️ The Arcade
 
-Nine retro arcade games in pure HTML5 canvas + vanilla JavaScript — no frameworks,
+Thirteen retro arcade games in pure HTML5 canvas + vanilla JavaScript — no frameworks,
 no build step, no dependencies. Made to be served straight from **GitHub Pages**.
 
 **Play it:** enable Pages (below) and visit `https://cheesedisguise.github.io/arcade/`
 
+## Controls (same everywhere)
+
+- **WASD** — move / steer / tilt (arrow keys work too)
+- **E** — shoot / primary action (**Q** = secondary where a game has one)
+- **E / Enter / Space** — start or restart
+- **P** — pause · **🔊** button mutes
+- Phones/tablets get an on-screen touch pad automatically
+
 ## The games
 
-| Game | Tribute to | Controls |
+| Game | Tribute to | Notes |
 |---|---|---|
-| ⛄ **Snow Bros** | Snow Bros (Toaplan, 1990) | ←→ run · Z jump · X throw snow |
-| 🟡 **Muncher** | Pac-Man | Arrows |
-| 🧱 **Blockfall** | Tetris | ←→ move · ↑/X/Z rotate · ↓ soft drop · Space hard drop |
-| 👾 **Invaders** | Space Invaders | ←→ move · X fire |
-| ☄️ **Asteroids** | Asteroids | ←→ turn · ↑ thrust · X fire · Z hyperspace |
-| 🧨 **Breaker** | Breakout/Arkanoid | ←→ or mouse · X launch |
-| 🐍 **Snake** | Snake | Arrows |
-| 🐸 **Hopper** | Frogger | Arrows |
-| 🏓 **Pong** | Pong | ↑↓ or mouse |
+| ⛄ **Snow Bros** | Snow Bros (Toaplan, 1990) | W jump · E snow · roll the balls, chain for PERFECT |
+| 🟡 **Muncher** | Pac-Man | 4 ghost personalities, power pellets, bonus cherry |
+| 🧱 **Blockfall** | Tetris | 7-bag, ghost piece, hard drop, **C to hold** |
+| 👾 **Invaders** | Space Invaders | bitmap sprites, eroding bunkers, mystery saucer |
+| ☄️ **Asteroids** | Asteroids | inertia, **S to brake**, Q hyperspace |
+| 🧨 **Breaker** | Breakout/Arkanoid | power-up capsules, multiball |
+| 🐛 **Centipede** | Centipede | every kill plants a mushroom, beware the spider |
+| 🚀 **Missiles** | Missile Command | mouse or WASD+E, limited ammo, city bonuses |
+| 🐤 **Flappy** | Flappy Bird | one button (E / click), gaps tighten as you score |
+| 🌙 **Lander** | Lunar Lander | land slow + upright on x1.5 / x2 pads, watch fuel |
+| 🐍 **Snake** | Snake | speed-ups and timed 50-point bonus apples |
+| 🐸 **Hopper** | Frogger | logs carry, turtles dive, five lily pads to fill |
+| 🏓 **Pong** | Pong | first to seven against the machine |
 
-Everywhere: **Enter** starts / restarts, **P** pauses, the 🔊 button mutes.
-On phones and tablets a touch pad appears automatically.
-Hi-scores are saved in your browser (localStorage). Sound is synthesized live
+Hi-scores are saved in your browser (localStorage). All sound is synthesized live
 with WebAudio — there are no asset files at all.
 
 ## Enable GitHub Pages
@@ -47,6 +57,3 @@ python3 -m http.server 8000
   for this repo. No ROMs, sprites or audio were copied.
 - Games run a fixed 60-steps/second logic loop (`assets/arcade.js`) so speed is
   consistent across displays.
-- Snow Bros mechanics implemented: 3 snow hits roll an enemy into a ball, kicked
-  balls ricochet and flatten enemies, balls knock other balls rolling (chains),
-  and clearing the whole floor with one push pays a PERFECT bonus.
