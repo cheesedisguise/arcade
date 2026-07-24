@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hopper · The Arcade</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐸</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/arcade.css">
+</head>
+<body class="game" style="--accent:#10e0a0">
+<header class="gamebar">
+  <a class="back" href="../index.html">← ARCADE</a>
+  <h1>HOPPER</h1>
+  <div class="meta"><span>HI <b id="hi">0</b></span><button id="mute" title="sound">🔊</button></div>
+</header>
+<main class="cab">
+  <canvas id="game" class="screen" width="520" height="560"></canvas>
+  <p class="controls">
+    <b>ARROWS</b> hop · <b>ENTER</b> start · <b>P</b> pause<br>
+    Dodge the traffic, ride the logs, mind the diving turtles, and fill all five lily pads
+    before the clock runs dry.
+  </p>
+</main>
+<script src="../assets/arcade.js"></script>
+<script src="hopper.js"></script>
+</body>
+</html>

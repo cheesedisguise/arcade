@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🕹️ The Arcade</title>
+<meta name="description" content="Nine free retro arcade games — Snow Bros, Muncher, Blockfall, Invaders, Asteroids and more. Pure HTML5, no downloads.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/arcade.css">
+</head>
+<body>
+
+<h1 class="marquee">🕹️ THE ARCADE</h1>
+<p class="sub">NINE COIN-FREE CLASSICS · BUILT WITH VANILLA JS · HI-SCORES SAVED IN YOUR BROWSER</p>
+<p class="insert">▸ INSERT NO COIN · PICK A GAME ◂</p>
+
+<nav class="grid">
+
+  <a class="card" href="games/snow-bros.html" style="--a:#2de2e6">
+    <span class="star">★ FEATURED</span>
+    <span class="hiscore" data-hi="snowbros"></span>
+    <span class="glyph">⛄</span>
+    <h2>SNOW BROS</h2>
+    <p>Bury the baddies in snow, then bowl them through their buddies. Chain the whole floor for a perfect bonus.</p>
+    <span class="keys">←→ RUN · Z JUMP · X THROW SNOW</span>
+  </a>
+
+  <a class="card" href="games/muncher.html" style="--a:#ffd319">
+    <span class="hiscore" data-hi="muncher"></span>
+    <span class="glyph">🟡</span>
+    <h2>MUNCHER</h2>
+    <p>Clear the maze of pellets while four moody ghosts hunt you down. Grab a power pellet and bite back.</p>
+    <span class="keys">ARROWS STEER</span>
+  </a>
+
+  <a class="card" href="games/blockfall.html" style="--a:#b026ff">
+    <span class="hiscore" data-hi="blockfall"></span>
+    <span class="glyph">🧱</span>
+    <h2>BLOCKFALL</h2>
+    <p>Stack the falling tetrominoes, clear lines, and chase the gravity as it climbs. The stack always wins — eventually.</p>
+    <span class="keys">←→ MOVE · ↑ ROTATE · SPACE DROP</span>
+  </a>
+
+  <a class="card" href="games/invaders.html" style="--a:#3bf862">
+    <span class="hiscore" data-hi="invaders"></span>
+    <span class="glyph">👾</span>
+    <h2>INVADERS</h2>
+    <p>Fifty aliens march ever faster, ever lower. Hold the line from behind your crumbling bunkers.</p>
+    <span class="keys">←→ MOVE · X FIRE</span>
+  </a>
+
+  <a class="card" href="games/asteroids.html" style="--a:#9ad8ff">
+    <span class="hiscore" data-hi="asteroids"></span>
+    <span class="glyph">☄️</span>
+    <h2>ASTEROIDS</h2>
+    <p>Thrust, drift and blast the rocks into gravel. Watch your momentum — space has no brakes.</p>
+    <span class="keys">←→ TURN · ↑ THRUST · X FIRE · Z WARP</span>
+  </a>
+
+  <a class="card" href="games/breaker.html" style="--a:#ff8a00">
+    <span class="hiscore" data-hi="breaker"></span>
+    <span class="glyph">🧨</span>
+    <h2>BREAKER</h2>
+    <p>Smash every brick in the wall and catch the falling power-ups. Multiball is chaos. Good chaos.</p>
+    <span class="keys">←→ / MOUSE MOVE · X LAUNCH</span>
+  </a>
+
+  <a class="card" href="games/snake.html" style="--a:#a3e635">
+    <span class="hiscore" data-hi="snake"></span>
+    <span class="glyph">🐍</span>
+    <h2>SNAKE</h2>
+    <p>Eat, grow, speed up, and try very hard not to eat yourself. The oldest trap in gaming still works.</p>
+    <span class="keys">ARROWS STEER</span>
+  </a>
+
+  <a class="card" href="games/hopper.html" style="--a:#10e0a0">
+    <span class="hiscore" data-hi="hopper"></span>
+    <span class="glyph">🐸</span>
+    <h2>HOPPER</h2>
+    <p>Five lanes of traffic, one deadly river, five hungry lily pads. Get all the frogs home before time runs out.</p>
+    <span class="keys">ARROWS HOP</span>
+  </a>
+
+  <a class="card" href="games/pong.html" style="--a:#ff2d78">
+    <span class="hiscore" data-hi="pong"></span>
+    <span class="glyph">🏓</span>
+    <h2>PONG</h2>
+    <p>First to seven against a cold-blooded machine paddle. The rally speeds up until somebody blinks.</p>
+    <span class="keys">↑↓ / MOUSE MOVE</span>
+  </a>
+
+</nav>
+
+<footer>
+  ALL GAMES ARE ORIGINAL FAN-MADE TRIBUTES · CODE, ART &amp; SOUNDS GENERATED FROM SCRATCH ·
+  WORKS OFFLINE · NO ADS, NO TRACKERS<br>
+  BEST PLAYED WITH A KEYBOARD · ON PHONES A TOUCH PAD APPEARS AUTOMATICALLY
+</footer>
+
+<script>
+  // show saved hi-scores on the cards
+  document.querySelectorAll('[data-hi]').forEach(function (el) {
+    try {
+      var v = localStorage.getItem('arcade.hi.' + el.dataset.hi);
+      if (v && +v > 0) el.textContent = 'HI ' + v;
+    } catch (e) {}
+  });
+</script>
+</body>
+</html>
